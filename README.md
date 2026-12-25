@@ -1,8 +1,28 @@
 # VoicePolish Studio
 
-**A local Windows desktop app for cleaning up voice recordings, replacing video audio, and improving video sharpness.**
+[![GitHub stars](https://img.shields.io/github/stars/Dot-farm/VoicePolish-Studio?style=social)](https://github.com/Dot-farm/VoicePolish-Studio/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/Dot-farm/VoicePolish-Studio?style=social)](https://github.com/Dot-farm/VoicePolish-Studio/network/members)
+[![Latest commit](https://img.shields.io/github/last-commit/Dot-farm/VoicePolish-Studio)](https://github.com/Dot-farm/VoicePolish-Studio/commits/main)
 
-VoicePolish Studio is designed for creators who want clearer dialogue without sending their recordings to an online service. It combines AI-assisted noise reduction with conventional audio processing, video/audio synchronisation checks, and an optional picture-enhancement workflow.
+**A Windows desktop AI audio enhancer and video cleanup tool for content creators — with the original Python source code available.**
+
+VoicePolish Studio helps creators clean dialogue, reduce background noise and room echo, replace video audio, and sharpen low-resolution footage. It combines local AI-assisted audio processing with conventional signal processing and video tools.
+
+**You do not have to download the EXE to use or inspect this project.** The executable is an optional convenience for Windows users. The full Python source code and setup scripts are in this repository, so developers can install dependencies, run the app from source, inspect how it works, and modify it themselves.
+
+If this project is useful, please consider **[starring VoicePolish Studio on GitHub](https://github.com/Dot-farm/VoicePolish-Studio)**. Stars help other developers and creators discover the project.
+
+## Quick links
+
+- [Download options](#download-options)
+- [Run from source — no EXE required](#run-from-source-no-exe-required)
+- [Features](#features)
+- [First-time AI model setup](#first-time-model-setup)
+- [How to use it](#how-to-use-it)
+- [Troubleshooting](TROUBLESHOOTING.md)
+- [Architecture notes](docs/ARCHITECTURE.md)
+- [Third-party licences](THIRD_PARTY_NOTICES.md)
+
 
 > **Project status:** Version 0.1.0. Core audio processing and DeepFilterNet3 have been exercised with real model weights. The automated test suite and development work were performed on Linux. The Windows setup, installer, playback and video-preview experience still need broader Windows testing. ClearerVoice has not been verified with its real model weights. See [Known limitations](#known-limitations).
 
@@ -62,71 +82,91 @@ Screenshots can be added to the `assets/` directory and linked here as the inter
 
 **Hardware guidance:** 8 GB RAM is a sensible starting point for using the app alongside Windows. It may run on systems with less memory, but close browsers and other memory-heavy applications before processing. AI picture enhancement is CPU-intensive and can be slow on older laptops. Keep enough free disk space for the application, downloaded models, temporary working files and exported media. Processing does not have a fixed storage requirement; it depends heavily on the size and duration of your media.
 
-## Windows installation
+## Download options
 
-### 1. Extract the project
+Choose whichever route suits you:
 
-If you downloaded a ZIP archive, right-click it and choose **Extract all**. Do not try to run the app from inside the ZIP.
+### Option A — optional Windows executable
 
-Open the extracted project folder — the folder that contains `run.py`, `requirements.txt` and the `scripts` directory.
+The repository includes `VoicePolishStudio-Setup.exe` for people who prefer a packaged Windows application. It is a convenience option; you are **not required** to download or run it.
+
+Use the executable if you want the packaged Windows setup experience. The app may download AI model files when you choose to install a model; those model downloads are separate from downloading the application itself.
+
+### Option B — run directly from the original source code
+
+This route does not use the EXE. It is intended for developers and anyone who wants to inspect, edit, or run the original Python project.
+
+The repository includes the Python package (`voicepolish/`), entry point (`run.py`), dependency lists (`requirements.txt` and `requirements-dev.txt`), tests, and Windows setup scripts. Clone the repository or download the source ZIP, then follow the steps below.
+
+## Run from source — no EXE required
+
+### Requirements
+
+- Windows 10 or Windows 11, 64-bit.
+- Python 3.11, 64-bit.
+- FFmpeg and FFprobe available on PATH for media operations.
+- Internet access for installing Python packages and downloading AI models.
+- Enough free disk space for the virtual environment, model files, temporary media and exports.
+
+### 1. Get the source
+
+Clone the repository:
+
+```powershell
+git clone https://github.com/Dot-farm/VoicePolish-Studio.git
+cd VoicePolish-Studio
+```
+
+Or use GitHub's **Code → Download ZIP**, extract it, and open the extracted `VoicePolish-Studio` folder — the one containing `run.py`.
 
 ### 2. Install Python and FFmpeg
 
-Open PowerShell in that project folder:
-
-1. Open the folder in File Explorer.
-2. Click the address bar, type `powershell`, and press Enter.
-3. Run these commands one at a time:
+If they are not already installed, run:
 
 ```powershell
 winget install Python.Python.3.11
 winget install Gyan.FFmpeg
 ```
 
-If Windows asks you to accept package agreements, review the prompt and confirm. When installation finishes, close PowerShell and open it again in the project folder so the updated PATH is loaded.
+After installation, close PowerShell and open it again in the project folder so the updated PATH is loaded.
 
-You can also install 64-bit Python 3.11 from [python.org](https://www.python.org/downloads/).
+Check the tools:
 
-### 3. Set up the Python environment
+```powershell
+py -3.11 --version
+ffmpeg -version
+ffprobe -version
+```
 
-In the new PowerShell window, run:
+### 3. Create the virtual environment and install dependencies
+
+Open PowerShell in the project folder. You can do this in File Explorer by opening the folder, clicking the address bar, typing `powershell`, and pressing Enter.
+
+Run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup_windows.ps1
 ```
 
-The setup script creates a local `.venv` environment and installs the pinned development requirements. Wait for the **Done** message.
+The script creates `.venv` and installs the pinned development requirements, including the application dependencies. Wait for the **Done** message.
 
-If the script says Python 3.11 cannot be found, check that the Python launcher can see it:
+### 4. Launch from source
 
-```powershell
-py -3.11 --version
-```
-
-If FFmpeg is reported missing, install it with WinGet, reopen PowerShell and check:
-
-```powershell
-ffmpeg -version
-ffprobe -version
-```
-
-### 4. Start VoicePolish Studio
-
-From the same project folder, run:
+Run:
 
 ```powershell
 .\.venv\Scripts\python.exe run.py
 ```
 
-The first launch may take a little longer. Keep the PowerShell window open while using the app.
+Keep the PowerShell window open while using the app.
 
-**For later launches:** open PowerShell in the project folder and run only:
+**For later launches**, you only need:
 
 ```powershell
 .\.venv\Scripts\python.exe run.py
 ```
 
-> **Important:** Run the commands from the folder that contains `run.py`. If PowerShell says that `.venv\Scripts\python.exe` or `scripts\setup_windows.ps1` cannot be found, you are probably in the wrong folder. Use `dir` to check the current folder contents.
+> **Troubleshooting the folder path:** These commands must be run from the project root — the folder that contains both `run.py` and `scripts\setup_windows.ps1`. If PowerShell says either file does not exist, run `dir` and check that you are in the correct folder. If `.venv\Scripts\python.exe` is missing, the setup step has not completed successfully.
 
 ## First-time model setup
 
@@ -273,3 +313,14 @@ No project-wide licence is declared in this repository at the time of writing. T
 ---
 
 **VoicePolish Studio** — clearer voice, cleaner edits, and a sharper picture, processed locally.
+
+
+## Find and support the project
+
+VoicePolish Studio is discoverable through searches for terms such as **AI audio enhancer**, **Windows audio cleanup**, **DeepFilterNet3**, **background noise removal**, **room echo reduction**, **voice enhancement**, **video audio replacement**, **Real-ESRGAN video upscaling**, **Python audio editor**, and **open-source creator tools**.
+
+If you use the project, find a bug, or want to follow development:
+
+- **[Star the repository](https://github.com/Dot-farm/VoicePolish-Studio/stargazers)** to bookmark it and help others find it.
+- **[Fork the source](https://github.com/Dot-farm/VoicePolish-Studio/fork)** to experiment or contribute.
+- **[Open an issue](https://github.com/Dot-farm/VoicePolish-Studio/issues)** to report a reproducible bug or suggest an improvement.
