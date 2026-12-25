@@ -234,7 +234,7 @@ winget install JRSoftware.InnoSetup
 powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
 ```
 
-The repository also includes a GitHub Actions workflow for a Windows build. An installer produced by this project is not code-signed, so Windows SmartScreen may display a warning.
+An installer produced by this project is not code-signed, so Windows SmartScreen may display a warning.
 
 ## Known limitations
 
